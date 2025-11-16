@@ -25,6 +25,8 @@ model User {
   accounts      Account[]
   sessions      Session[]
   projects      Project[]
+  articles      Article[]
+  comments      Comment[]
   
   @@map("users")
 }
@@ -78,7 +80,6 @@ model Project {
   id              String   @id @default(cuid())
   title           String
   description     String
-  longDescription String?  @db.Text
   content         String?  @db.Text // Rich text content in JSON format
   images          String[]
   demoUrl         String?
@@ -191,4 +192,67 @@ model Experience {
   updatedAt   DateTime @updatedAt
 
   @@map("experiences")
+}
+
+// Blog/Article Models
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?   @db.Text
+  color       String?   // Hex color for category badge
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  articles    Article[]
+
+  @@map("categories")
+}
+
+model Article {
+  id              String        @id @default(cuid())
+  title           String
+  slug            String        @unique
+  excerpt         String        @db.Text // Short description
+  content         String        @db.Text // Rich text content
+  coverImage      String?       // Cover image URL
+  categoryId      String
+  tags            String[]      // Article tags
+  featured        Boolean       @default(false)
+  published       Boolean       @default(false)
+  readTime        Int?          // Estimated read time in minutes
+  views           Int           @default(0)
+  publishedAt     DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  userId          String
+  
+  category        Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comments        Comment[]
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([published, publishedAt])
+  @@map("articles")
+}
+
+model Comment {
+  id              String        @id @default(cuid())
+  content         String        @db.Text
+  articleId       String
+  userId          String
+  isAnonymous     Boolean       @default(false) // User can choose to post anonymously
+  isApproved      Boolean       @default(true)  // For admin moderation
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  article         Article       @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([articleId])
+  @@index([userId])
+  @@index([isApproved])
+  @@map("comments")
 }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
-import { Home, FolderKanban, Mail, PlusCircle, LogOut, LogIn, Menu, X } from 'lucide-react';
+import { Home, FolderKanban, Mail, PlusCircle, LogOut, LogIn, Menu, X, FileText } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
 import { Button } from './ui/button';
@@ -11,6 +11,7 @@ import { useState } from 'react';
 const publicNavItems = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/projects', label: 'Projects', icon: FolderKanban },
+  { href: '/articles', label: 'Articles', icon: FileText },
   { href: '/contact', label: 'Contact', icon: Mail },
 ];
 
@@ -31,7 +32,7 @@ export function Navbar() {
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-8">
             <Link href="/" className="font-bold text-xl">
-              Portfolio
+              palhimalaya
             </Link>
             
             {/* Desktop Navigation */}

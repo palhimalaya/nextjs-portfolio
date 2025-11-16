@@ -1,10 +1,9 @@
-import { Footer } from '@/components/footer';
 import { ProjectGrid } from '@/components/project-grid';
 
 export default function ProjectsPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <main className="flex-1 py-20">
+    <div className="min-h-screen">
+      <div className="py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12 animate-slide-up">
             <h1 className="text-4xl md:text-5xl font-bold mb-4">
@@ -17,9 +16,7 @@ export default function ProjectsPage() {
           
           <ProjectGrid />
         </div>
-      </main>
-
-      <Footer />
+      </div>
     </div>
   );
 }

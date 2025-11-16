@@ -1,11 +1,16 @@
 'use client';
 
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Mail, Clock, CheckCircle2, Reply } from 'lucide-react';
+import { Mail, Clock, CheckCircle2, Reply, Trash2, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
+import { toast } from 'sonner';
+import { usePagination, PaginatedResponse } from '@/lib/use-pagination';
+import { SearchBar } from '@/components/search-bar';
+import { PaginationControls } from '@/components/pagination-controls';
 
 interface Contact {
   id: string;
@@ -16,13 +21,22 @@ interface Contact {
   createdAt: string;
 }
 
+interface ContactsResponse {
+  contacts: Contact[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 export default function ContactsPage() {
   const queryClient = useQueryClient();
+  const pagination = usePagination(10);
 
-  const { data: contacts, isLoading } = useQuery<Contact[]>({
-    queryKey: ['contacts'],
+  const { data, isLoading } = useQuery<PaginatedResponse<Contact>>({
+    queryKey: ['contacts', pagination.page, pagination.search],
     queryFn: async () => {
-      const res = await fetch('/api/contact');
+      const res = await fetch(`/api/contact?${pagination.getQueryParams()}`);
       if (!res.ok) throw new Error('Failed to fetch contacts');
       return res.json();
     },
@@ -40,8 +54,32 @@ export default function ContactsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contacts'] });
+      toast.success('Status updated');
     },
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/contact/${id}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) throw new Error('Failed to delete contact');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['contacts'] });
+      toast.success('Contact deleted');
+    },
+    onError: () => {
+      toast.error('Failed to delete contact');
+    },
+  });
+
+  const handleDelete = (id: string, name: string) => {
+    if (confirm(`Are you sure you want to delete the message from ${name}?`)) {
+      deleteMutation.mutate(id);
+    }
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -72,21 +110,38 @@ export default function ContactsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <Loader2 className="w-8 h-8 animate-spin" />
       </div>
     );
   }
 
+  const contacts = data?.data || [];
+  const totalPages = data?.totalPages || 1;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold">Contact Messages</h2>
-        <p className="text-muted-foreground">
-          View and manage contact form submissions
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold">Contact Messages</h2>
+          <p className="text-muted-foreground">
+            View and manage contact form submissions
+          </p>
+        </div>
+        <div className="text-sm text-muted-foreground">
+          Total: {data?.total || 0} messages
+        </div>
       </div>
 
-      {contacts && contacts.length === 0 ? (
+      {/* Search Bar */}
+      <SearchBar
+        value={pagination.searchInput}
+        onChange={pagination.setSearchInput}
+        onSubmit={pagination.handleSearch}
+        onClear={pagination.handleClearSearch}
+        placeholder="Search by name, email, or message..."
+      />
+
+      {contacts.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
             <Mail className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
@@ -95,7 +150,7 @@ export default function ContactsPage() {
         </Card>
       ) : (
         <div className="grid gap-4">
-          {contacts?.map((contact) => (
+          {contacts.map((contact) => (
             <Card key={contact.id}>
               <CardHeader>
                 <div className="flex items-start justify-between">
@@ -151,10 +206,20 @@ export default function ContactsPage() {
                     )}
                     <Button
                       size="sm"
+                      variant="outline"
                       onClick={() => window.open(`mailto:${contact.email}`, '_blank')}
                     >
                       <Mail className="w-4 h-4 mr-1" />
-                      Reply via Email
+                      Reply
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => handleDelete(contact.id, contact.name)}
+                      disabled={deleteMutation.isPending}
+                    >
+                      <Trash2 className="w-4 h-4 mr-1" />
+                      Delete
                     </Button>
                   </div>
                 </div>
@@ -163,6 +228,13 @@ export default function ContactsPage() {
           ))}
         </div>
       )}
+
+      {/* Pagination */}
+      <PaginationControls
+        page={pagination.page}
+        totalPages={totalPages}
+        onPageChange={pagination.setPage}
+      />
     </div>
   );
 }

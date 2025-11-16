@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { BarChart3, Eye, FolderKanban, Mail, Users } from 'lucide-react';
+import { BarChart3, Eye, FolderKanban, Mail, Users, FileText, MessageSquare, CheckCircle, Clock } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { format } from 'date-fns';
 
@@ -11,21 +11,38 @@ interface AnalyticsData {
   stats: {
     total: {
       projects: number;
+      articles: number;
       contacts: number;
+      comments: number;
       pageViews: number;
       projectViews: number;
+      articleViews: number;
       users: number;
+      pendingComments: number;
+      approvedComments: number;
     };
     recent: {
       contacts: number;
       pageViews: number;
       projectViews: number;
+      articles: number;
+      comments: number;
     };
   };
   topProjects: Array<{
     id: string;
     title: string;
     views: number;
+  }>;
+  topArticles: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    views: number;
+    category: {
+      name: string;
+      color: string | null;
+    };
   }>;
   recentContacts: Array<{
     id: string;
@@ -71,12 +88,41 @@ export function AnalyticsDashboard() {
       bgColor: 'bg-blue-100',
     },
     {
-      title: 'Total Page Views',
-      value: data.stats.total.pageViews.toLocaleString(),
-      recent: `+${data.stats.recent.pageViews} (30d)`,
+      title: 'Total Articles',
+      value: data.stats.total.articles,
+      recent: `+${data.stats.recent.articles} (30d)`,
+      icon: FileText,
+      color: 'text-indigo-600',
+      bgColor: 'bg-indigo-100',
+    },
+    {
+      title: 'Article Views',
+      value: data.stats.total.articleViews.toLocaleString(),
       icon: Eye,
       color: 'text-green-600',
       bgColor: 'bg-green-100',
+    },
+    {
+      title: 'Total Comments',
+      value: data.stats.total.comments,
+      recent: `+${data.stats.recent.comments} (30d)`,
+      icon: MessageSquare,
+      color: 'text-cyan-600',
+      bgColor: 'bg-cyan-100',
+    },
+    {
+      title: 'Pending Comments',
+      value: data.stats.total.pendingComments,
+      icon: Clock,
+      color: 'text-yellow-600',
+      bgColor: 'bg-yellow-100',
+    },
+    {
+      title: 'Approved Comments',
+      value: data.stats.total.approvedComments,
+      icon: CheckCircle,
+      color: 'text-emerald-600',
+      bgColor: 'bg-emerald-100',
     },
     {
       title: 'Total Contacts',
@@ -186,33 +232,75 @@ export function AnalyticsDashboard() {
           </CardContent>
         </Card>
 
-        {/* Recent Contacts */}
+        {/* Top Articles */}
         <Card>
           <CardHeader>
-            <CardTitle>Recent Contacts</CardTitle>
-            <CardDescription>Latest messages from visitors</CardDescription>
+            <CardTitle>Top Articles</CardTitle>
+            <CardDescription>Most viewed articles</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {data.recentContacts.slice(0, 5).map((contact) => (
-                <div key={contact.id} className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <p className="font-medium text-sm">{contact.name}</p>
-                    <Badge variant={contact.status === 'UNREAD' ? 'default' : 'secondary'}>
-                      {contact.status}
-                    </Badge>
+              {data.topArticles.map((article, index) => (
+                <div key={article.id} className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="font-semibold text-sm text-muted-foreground">
+                      #{index + 1}
+                    </div>
+                    <div>
+                      <p className="font-medium">{article.title}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <Badge
+                          variant="secondary"
+                          style={{
+                            backgroundColor: article.category.color ? `${article.category.color}20` : undefined,
+                            color: article.category.color || undefined,
+                          }}
+                        >
+                          {article.category.name}
+                        </Badge>
+                        <p className="text-sm text-muted-foreground">
+                          {article.views} views
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-xs text-muted-foreground">{contact.email}</p>
-                  <p className="text-sm line-clamp-2">{contact.message}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {format(new Date(contact.createdAt), 'MMM dd, yyyy')}
-                  </p>
+                  <Badge variant="secondary">
+                    <Eye className="w-3 h-3 mr-1" />
+                    {article.views}
+                  </Badge>
                 </div>
               ))}
             </div>
           </CardContent>
         </Card>
       </div>
+
+      {/* Recent Contacts */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Contacts</CardTitle>
+          <CardDescription>Latest messages from visitors</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {data.recentContacts.slice(0, 5).map((contact) => (
+              <div key={contact.id} className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <p className="font-medium text-sm">{contact.name}</p>
+                  <Badge variant={contact.status === 'UNREAD' ? 'default' : 'secondary'}>
+                    {contact.status}
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">{contact.email}</p>
+                <p className="text-sm line-clamp-2">{contact.message}</p>
+                <p className="text-xs text-muted-foreground">
+                  {format(new Date(contact.createdAt), 'MMM dd, yyyy')}
+                </p>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

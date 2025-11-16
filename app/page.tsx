@@ -1,28 +1,114 @@
-import { Footer } from '@/components/footer';
-import { ProjectGrid } from '@/components/project-grid';
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { ProjectCard } from '@/components/project-card';
 import { ExperienceSection } from '@/components/experience-section';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Code2, Palette, Rocket, Briefcase, Calendar } from 'lucide-react';
-import { prisma } from '@/lib/prisma';
+import { ArrowRight, Sparkles, Code2, Palette, Rocket, Briefcase, Calendar, BookOpen, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 
-// Make this page dynamic so it always fetches fresh data
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+interface TechStack {
+  id: string;
+  name: string;
+  icon: string;
+  color: string | null;
+  order: number;
+}
 
-export default async function Home() {
-  // Fetch tech stack and companies with positions from database
-  const [techStack, companies] = await Promise.all([
-    prisma.techStack.findMany({ orderBy: { order: 'asc' } }),
-    prisma.company.findMany({ 
-      include: { 
-        positions: { orderBy: { startDate: 'desc' } } 
-      },
-      orderBy: { order: 'asc' } 
-    }),
-  ]);
+interface Position {
+  id: string;
+  title: string;
+  employmentType: string | null;
+  startDate: string;
+  endDate: string | null;
+  description: string;
+  skills: string[];
+  order: number;
+}
+
+interface Company {
+  id: string;
+  name: string;
+  logo: string | null;
+  location: string | null;
+  order: number;
+  positions: Position[];
+}
+
+interface Project {
+  id: string;
+  title: string;
+  description: string;
+  longDescription?: string | null;
+  images: string[];
+  demoUrl?: string | null;
+  githubUrl?: string | null;
+  technologies: string[];
+  featured: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface Article {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  coverImage: string | null;
+  publishedAt: Date | null;
+  readTime: number | null;
+  createdAt: Date;
+  category: {
+    id: string;
+    name: string;
+  } | null;
+  user: {
+    id: string;
+    name: string | null;
+  };
+}
+
+interface HomeData {
+  techStack: TechStack[];
+  companies: Company[];
+  latestProjects: Project[];
+  latestArticles: Article[];
+}
+
+export default function Home() {
+  const { data, isLoading, isError } = useQuery<HomeData>({
+    queryKey: ['homepage-data'],
+    queryFn: async () => {
+      const response = await fetch('/api/home');
+      if (!response.ok) throw new Error('Failed to fetch homepage data');
+      return response.json();
+    },
+    staleTime: 60000, // Cache for 1 minute
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-12 h-12 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-xl font-semibold mb-2 text-red-500">Failed to load page</p>
+          <p className="text-sm text-muted-foreground">Please try refreshing the page</p>
+        </div>
+      </div>
+    );
+  }
+
+  const { techStack, companies, latestProjects, latestArticles } = data;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -164,14 +250,112 @@ export default async function Home() {
                 <span className="text-sm font-semibold uppercase tracking-wider">Portfolio</span>
               </div>
               <h2 className="text-3xl md:text-5xl font-bold mb-4">
-                Featured Projects
+                Latest Projects
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-                A showcase of my recent work and side projects
+                Check out my recent work and side projects
               </p>
             </div>
             
-            <ProjectGrid />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+              {latestProjects.map((project, index) => (
+                <ProjectCard key={project.id} project={project} index={index} />
+              ))}
+            </div>
+
+            <div className="text-center">
+              <Button size="lg" variant="outline" asChild>
+                <Link href="/projects">
+                  View All Projects
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        {/* Latest Articles Section */}
+        <section className="py-20 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12 animate-slide-up">
+              <div className="inline-flex items-center gap-2 text-primary mb-4">
+                <BookOpen className="w-6 h-6" />
+                <span className="text-sm font-semibold uppercase tracking-wider">Blog</span>
+              </div>
+              <h2 className="text-3xl md:text-5xl font-bold mb-4">
+                Latest Articles
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+                Thoughts, tutorials, and insights about latest tech trends
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+              {latestArticles.map((article) => (
+                <Card key={article.id} className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 overflow-hidden">
+                  <Link href={`/articles/${article.slug}`}>
+                    {article.coverImage ? (
+                      <div className="relative h-48 overflow-hidden">
+                        <Image
+                          src={article.coverImage}
+                          alt={article.title}
+                          fill
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                    ) : (
+                      <div className="relative h-48 overflow-hidden bg-linear-to-br from-primary/10 via-primary/5 to-background flex items-center justify-center">
+                        <div className="text-center p-6">
+                          <div className="text-6xl font-bold text-primary/20 mb-2">
+                            {article.title.charAt(0).toUpperCase()}
+                          </div>
+                          <div className="text-sm text-muted-foreground font-medium line-clamp-2 px-4">
+                            {article.title}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    <CardContent className="p-6">
+                      {article.category && (
+                        <div className="text-xs font-semibold text-primary mb-2 uppercase tracking-wider">
+                          {article.category.name}
+                        </div>
+                      )}
+                      <h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                        {article.title}
+                      </h3>
+                      {article.excerpt && (
+                        <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+                          {article.excerpt}
+                        </p>
+                      )}
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-1">
+                          <Calendar className="w-3 h-3" />
+                          {new Date(article.publishedAt || article.createdAt).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </div>
+                        {article.readTime && (
+                          <div>{article.readTime} min read</div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Link>
+                </Card>
+              ))}
+            </div>
+
+            <div className="text-center">
+              <Button size="lg" variant="outline" asChild>
+                <Link href="/articles">
+                  View All Articles
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </section>
 
@@ -197,8 +381,6 @@ export default async function Home() {
           </div>
         </section>
       </main>
-
-      <Footer />
     </div>
   );
 }

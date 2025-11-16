@@ -48,8 +48,15 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
               <div className="absolute inset-0 bg-linear-to-t from-background/80 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </>
           ) : (
-            <div className="flex items-center justify-center h-full text-muted-foreground">
-              <span className="text-sm">No preview available</span>
+            <div className="flex items-center justify-center h-full bg-linear-to-br from-primary/10 via-primary/5 to-background">
+              <div className="text-center p-6">
+                <div className="text-6xl font-bold text-primary/20 mb-2">
+                  {project.title.charAt(0).toUpperCase()}
+                </div>
+                <div className="text-sm text-muted-foreground font-medium">
+                  {project.title}
+                </div>
+              </div>
             </div>
           )}
           {project.featured && (

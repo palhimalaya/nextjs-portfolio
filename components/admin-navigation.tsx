@@ -2,12 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, FolderKanban, Mail, Users, Code2, Briefcase } from 'lucide-react';
+import { BarChart3, FolderKanban, Mail, Users, Code2, Briefcase, FileText, FolderOpen, MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/admin/dashboard', label: 'Analytics', icon: BarChart3 },
   { href: '/admin/projects', label: 'Projects', icon: FolderKanban },
+  { href: '/admin/articles', label: 'Articles', icon: FileText },
+  { href: '/admin/categories', label: 'Categories', icon: FolderOpen },
+  { href: '/admin/comments', label: 'Comments', icon: MessageSquare },
   { href: '/admin/techstack', label: 'Tech Stack', icon: Code2 },
   { href: '/admin/experience', label: 'Experience', icon: Briefcase },
   { href: '/admin/contacts', label: 'Contacts', icon: Mail },

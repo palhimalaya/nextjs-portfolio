@@ -1,7 +1,6 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -19,7 +18,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Loader2,
@@ -28,15 +26,15 @@ import {
   Trash2,
   ExternalLink,
   Github,
-  Search,
-  ChevronLeft,
-  ChevronRight,
   FileEdit,
 } from 'lucide-react';
 import Image from 'next/image';
 import { toast } from 'sonner';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { usePagination, PaginatedResponse } from '@/lib/use-pagination';
+import { SearchBar } from '@/components/search-bar';
+import { PaginationControls } from '@/components/pagination-controls';
 
 interface Project {
   id: string;
@@ -54,14 +52,13 @@ interface Project {
 export default function AdminProjectsPage() {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const pagination = usePagination(10);
 
-  const { data: projects, isLoading } = useQuery<Project[]>({
-    queryKey: ['projects'],
+  const { data, isLoading } = useQuery<PaginatedResponse<Project>>({
+    queryKey: ['projects', pagination.page, pagination.search],
     queryFn: async () => {
-      const res = await fetch('/api/projects');
+      const res = await fetch(`/api/projects?${pagination.getQueryParams()}`);
+      if (!res.ok) throw new Error('Failed to fetch projects');
       return res.json();
     },
   });
@@ -82,18 +79,8 @@ export default function AdminProjectsPage() {
     },
   });
 
-  // Filter and paginate
-  const filteredProjects = projects?.filter(project =>
-    project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    project.technologies.some(tech => tech.toLowerCase().includes(searchQuery.toLowerCase()))
-  ) || [];
-
-  const totalPages = Math.ceil(filteredProjects.length / itemsPerPage);
-  const paginatedProjects = filteredProjects.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const projects = data?.data || [];
+  const totalPages = data?.totalPages || 1;
 
   return (
     <div className="space-y-6">
@@ -113,24 +100,19 @@ export default function AdminProjectsPage() {
       </div>
 
       {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
-          placeholder="Search projects by title, description, or technology..."
-          value={searchQuery}
-          onChange={(e) => {
-            setSearchQuery(e.target.value);
-            setCurrentPage(1);
-          }}
-          className="pl-9"
-        />
-      </div>
+      <SearchBar
+        value={pagination.searchInput}
+        onChange={pagination.setSearchInput}
+        onSubmit={pagination.handleSearch}
+        onClear={pagination.handleClearSearch}
+        placeholder="Search projects by title, description, or technology..."
+      />
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
-      ) : paginatedProjects && paginatedProjects.length > 0 ? (
+      ) : projects && projects.length > 0 ? (
         <>
           <div className="border rounded-lg">
             <Table>
@@ -144,7 +126,7 @@ export default function AdminProjectsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {paginatedProjects.map((project) => (
+                {projects.map((project) => (
                   <TableRow key={project.id}>
                     <TableCell>
                       <div className="relative w-12 h-12 rounded overflow-hidden bg-muted">
@@ -262,38 +244,16 @@ export default function AdminProjectsPage() {
           </div>
 
           {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
-                Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, filteredProjects.length)} of {filteredProjects.length} projects
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                >
-                  Next
-                  <ChevronRight className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-          )}
+          <PaginationControls
+            page={pagination.page}
+            totalPages={totalPages}
+            onPageChange={pagination.setPage}
+          />
         </>
       ) : (
         <div className="text-center py-12 border rounded-lg">
           <p className="text-muted-foreground">
-            {searchQuery ? 'No projects found matching your search.' : 'No projects yet. Create your first one!'}
+            {pagination.search ? 'No projects found matching your search.' : 'No projects yet. Create your first one!'}
           </p>
         </div>
       )}

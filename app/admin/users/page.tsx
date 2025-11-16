@@ -11,12 +11,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Users, Mail, Shield, User } from 'lucide-react';
+import { Users, Mail, Shield, User, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import Image from 'next/image';
+import { usePagination, PaginatedResponse } from '@/lib/use-pagination';
+import { SearchBar } from '@/components/search-bar';
+import { PaginationControls } from '@/components/pagination-controls';
 
-interface User {
+interface UserType {
   id: string;
   name: string | null;
   email: string;
@@ -28,11 +31,12 @@ interface User {
 
 export default function UsersPage() {
   const queryClient = useQueryClient();
+  const pagination = usePagination(10);
 
-  const { data: users, isLoading } = useQuery<User[]>({
-    queryKey: ['users'],
+  const { data, isLoading } = useQuery<PaginatedResponse<UserType>>({
+    queryKey: ['users', pagination.page, pagination.search],
     queryFn: async () => {
-      const res = await fetch('/api/users');
+      const res = await fetch(`/api/users?${pagination.getQueryParams()}`);
       if (!res.ok) throw new Error('Failed to fetch users');
       return res.json();
     },
@@ -57,10 +61,13 @@ export default function UsersPage() {
     },
   });
 
+  const users = data?.data || [];
+  const totalPages = data?.totalPages || 1;
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <Loader2 className="w-8 h-8 animate-spin" />
       </div>
     );
   }
@@ -74,18 +81,27 @@ export default function UsersPage() {
         </p>
       </div>
 
+      {/* Search Bar */}
+      <SearchBar
+        value={pagination.searchInput}
+        onChange={pagination.setSearchInput}
+        onSubmit={pagination.handleSearch}
+        onClear={pagination.handleClearSearch}
+        placeholder="Search users by name or email..."
+      />
+
       <div className="grid gap-4 md:grid-cols-3 mb-6">
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Total Users</CardDescription>
-            <CardTitle className="text-3xl">{users?.length || 0}</CardTitle>
+            <CardTitle className="text-3xl">{data?.total || 0}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Admins</CardDescription>
             <CardTitle className="text-3xl">
-              {users?.filter((u) => u.role === 'ADMIN').length || 0}
+              {users.filter((u) => u.role === 'ADMIN').length}
             </CardTitle>
           </CardHeader>
         </Card>
@@ -93,7 +109,7 @@ export default function UsersPage() {
           <CardHeader className="pb-2">
             <CardDescription>Regular Users</CardDescription>
             <CardTitle className="text-3xl">
-              {users?.filter((u) => u.role === 'USER').length || 0}
+              {users.filter((u) => u.role === 'USER').length}
             </CardTitle>
           </CardHeader>
         </Card>
@@ -103,7 +119,9 @@ export default function UsersPage() {
         <Card>
           <CardContent className="py-12 text-center">
             <Users className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-            <p className="text-muted-foreground">No users yet</p>
+            <p className="text-muted-foreground">
+              {pagination.search ? 'No users found matching your search.' : 'No users yet'}
+            </p>
           </CardContent>
         </Card>
       ) : (
@@ -183,6 +201,13 @@ export default function UsersPage() {
           ))}
         </div>
       )}
+
+      {/* Pagination */}
+      <PaginationControls
+        page={pagination.page}
+        totalPages={totalPages}
+        onPageChange={pagination.setPage}
+      />
     </div>
   );
 }

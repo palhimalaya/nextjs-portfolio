@@ -5,7 +5,6 @@ import { z } from 'zod';
 const projectSchema = z.object({
   title: z.string().min(1).optional(),
   description: z.string().min(1).optional(),
-  longDescription: z.string().optional(),
   content: z.string().optional(),
   images: z.array(z.string().url()).optional(),
   demoUrl: z.string().url().optional().or(z.literal('')),
@@ -23,6 +22,15 @@ export async function GET(
     const { id } = await params;
     const project = await prisma.project.findUnique({
       where: { id },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+          },
+        },
+      },
     });
 
     if (!project) {
@@ -32,7 +40,35 @@ export async function GET(
       );
     }
 
-    return NextResponse.json(project);
+    // Increment view count
+    await prisma.project.update({
+      where: { id },
+      data: { views: { increment: 1 } },
+    });
+
+    // Get related projects
+    const relatedProjects = await prisma.project.findMany({
+      where: {
+        id: { not: id },
+        technologies: {
+          hasSome: project.technologies.slice(0, 3),
+        },
+      },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        images: true,
+        technologies: true,
+      },
+      take: 3,
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return NextResponse.json({
+      project,
+      relatedProjects,
+    });
   } catch (error) {
     console.error('Error fetching project:', error);
     return NextResponse.json(
@@ -57,7 +93,6 @@ export async function PATCH(
         ...validated,
         demoUrl: validated.demoUrl === '' ? null : validated.demoUrl,
         githubUrl: validated.githubUrl === '' ? null : validated.githubUrl,
-        longDescription: validated.longDescription === '' ? null : validated.longDescription,
         content: validated.content === '' ? null : validated.content,
       },
     });

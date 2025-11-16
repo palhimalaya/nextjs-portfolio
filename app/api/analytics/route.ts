@@ -16,16 +16,29 @@ export async function GET() {
     // Get total stats
     const [
       totalProjects,
+      totalArticles,
       totalContacts,
+      totalComments,
       totalPageViews,
       totalProjectViews,
       totalUsers,
+      totalArticleViews,
+      pendingComments,
+      approvedComments,
     ] = await Promise.all([
       prisma.project.count(),
+      prisma.article.count({ where: { published: true } }),
       prisma.contact.count(),
+      prisma.comment.count(),
       prisma.pageView.count(),
       prisma.projectView.count(),
       prisma.user.count(),
+      prisma.article.aggregate({
+        _sum: { views: true },
+        where: { published: true },
+      }),
+      prisma.comment.count({ where: { isApproved: false } }),
+      prisma.comment.count({ where: { isApproved: true } }),
     ]);
 
     // Get recent stats (last 30 days)
@@ -33,6 +46,8 @@ export async function GET() {
       recentContacts,
       recentPageViews,
       recentProjectViews,
+      recentArticles,
+      recentComments,
     ] = await Promise.all([
       prisma.contact.count({
         where: { createdAt: { gte: thirtyDaysAgo } },
@@ -43,6 +58,15 @@ export async function GET() {
       prisma.projectView.count({
         where: { createdAt: { gte: thirtyDaysAgo } },
       }),
+      prisma.article.count({
+        where: { 
+          published: true,
+          publishedAt: { gte: thirtyDaysAgo } 
+        },
+      }),
+      prisma.comment.count({
+        where: { createdAt: { gte: thirtyDaysAgo } },
+      }),
     ]);
 
     // Get top projects by views
@@ -51,6 +75,25 @@ export async function GET() {
         id: true,
         title: true,
         views: true,
+      },
+      orderBy: { views: 'desc' },
+      take: 5,
+    });
+
+    // Get top articles by views
+    const topArticles = await prisma.article.findMany({
+      where: { published: true },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        views: true,
+        category: {
+          select: {
+            name: true,
+            color: true,
+          },
+        },
       },
       orderBy: { views: 'desc' },
       take: 5,
@@ -85,18 +128,26 @@ export async function GET() {
       stats: {
         total: {
           projects: totalProjects,
+          articles: totalArticles,
           contacts: totalContacts,
+          comments: totalComments,
           pageViews: totalPageViews,
           projectViews: totalProjectViews,
+          articleViews: totalArticleViews._sum.views || 0,
           users: totalUsers,
+          pendingComments,
+          approvedComments,
         },
         recent: {
           contacts: recentContacts,
           pageViews: recentPageViews,
           projectViews: recentProjectViews,
+          articles: recentArticles,
+          comments: recentComments,
         },
       },
       topProjects,
+      topArticles,
       recentContacts: recentContactsList,
       dailyViews: dailyViews.map(v => ({
         date: v.date,
