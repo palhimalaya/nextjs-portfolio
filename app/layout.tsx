@@ -6,6 +6,7 @@ import { Providers } from "@/components/providers";
 import { Toaster } from "sonner";
 import { Navbar } from "@/components/navbar";
 import { ConditionalFooter } from "@/components/conditional-footer";
+import { SpotifyNowPlaying } from "@/components/spotify-now-playing";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -30,6 +31,7 @@ export default function RootLayout({
         >
           <Providers>
             <Navbar />
+            <SpotifyNowPlaying />
             <main className="flex-1">{children}</main>
             <ConditionalFooter />
           </Providers>

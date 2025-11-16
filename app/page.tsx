@@ -155,11 +155,11 @@ export default function Home() {
               {/* Stats */}
               <div className="grid grid-cols-3 gap-6 mt-16 max-w-2xl mx-auto">
                 <div className="text-center">
-                  <div className="text-4xl font-bold text-primary mb-2">50+</div>
+                  <div className="text-4xl font-bold text-primary mb-2">10+</div>
                   <div className="text-sm text-muted-foreground">Projects Built</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-4xl font-bold text-primary mb-2">5+</div>
+                  <div className="text-4xl font-bold text-primary mb-2">3+</div>
                   <div className="text-sm text-muted-foreground">Years Experience</div>
                 </div>
                 <div className="text-center">
