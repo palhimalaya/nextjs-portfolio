@@ -115,7 +115,7 @@ export async function GET() {
 
     // Get daily page views for last 30 days
     const dailyViews = await prisma.$queryRaw<
-      Array<{ date: Date; count: bigint }>
+      Array<{ date: Date; count: number | bigint }>
     >`
       SELECT DATE("createdAt") as date, COUNT(*)::int as count
       FROM page_views
@@ -149,7 +149,7 @@ export async function GET() {
       topProjects,
       topArticles,
       recentContacts: recentContactsList,
-      dailyViews: dailyViews.map(v => ({
+      dailyViews: dailyViews.map((v: { date: Date; count: number | bigint }) => ({
         date: v.date,
         count: Number(v.count),
       })),

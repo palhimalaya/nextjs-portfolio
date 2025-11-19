@@ -71,7 +71,7 @@ export async function GET(
     });
 
     // Map comments to hide user info if anonymous
-    const mappedComments = comments.map((comment) => ({
+    const mappedComments = comments.map((comment: typeof comments[number]) => ({
       id: comment.id,
       content: comment.content,
       createdAt: comment.createdAt,

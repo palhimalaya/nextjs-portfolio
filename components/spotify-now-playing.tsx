@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Music, ExternalLink } from 'lucide-react';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface SpotifyNowPlaying {
@@ -20,6 +20,7 @@ interface SpotifyNowPlaying {
 export function SpotifyNowPlaying() {
   const [isHovered, setIsHovered] = useState(false);
   const [localProgress, setLocalProgress] = useState(0);
+  const widgetRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading } = useQuery<SpotifyNowPlaying>({
     queryKey: ['spotify-now-playing'],
@@ -50,6 +51,31 @@ export function SpotifyNowPlaying() {
     return () => clearInterval(interval);
   }, [data?.progress, data?.duration, data?.isPlaying]);
 
+  // Handle click outside to close on mobile
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (widgetRef.current && !widgetRef.current.contains(event.target as Node)) {
+        setIsHovered(false);
+      }
+    };
+
+    const handleScroll = () => {
+      setIsHovered(false);
+    };
+
+    if (isHovered) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside);
+      document.addEventListener('scroll', handleScroll, true);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+      document.removeEventListener('scroll', handleScroll, true);
+    };
+  }, [isHovered]);
+
   if (isLoading || !data?.isPlaying) {
     return null;
   }
@@ -63,12 +89,14 @@ export function SpotifyNowPlaying() {
 
   return (
     <motion.div
+      ref={widgetRef}
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      className="fixed top-20 right-6 z-40 hidden md:block"
+      className="fixed top-20 right-4 md:right-6 z-40"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={() => setIsHovered(!isHovered)}
     >
       <motion.div
         initial={false}
