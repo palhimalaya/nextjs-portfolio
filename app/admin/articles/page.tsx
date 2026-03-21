@@ -130,10 +130,10 @@ export default function ArticlesPage() {
               {articles && articles.length > 0 ? (
                 articles.map((article) => (
                   <TableRow key={article.id}>
-                    <TableCell>
-                      <div className="space-y-1">
+                    <TableCell className="whitespace-normal align-top">
+                      <div className="space-y-1 max-w-[320px]">
                         <div className="font-medium">{article.title}</div>
-                        <div className="text-sm text-muted-foreground line-clamp-1">
+                        <div className="text-sm text-muted-foreground line-clamp-1 wrap-break-word">
                           {article.excerpt}
                         </div>
                       </div>
@@ -182,7 +182,8 @@ export default function ArticlesPage() {
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex gap-2 justify-end">
+                      <div className="max-w-[220px] ml-auto overflow-x-auto">
+                        <div className="flex gap-2 justify-end min-w-max">
                         <Button
                           variant="ghost"
                           size="sm"
@@ -219,6 +220,7 @@ export default function ArticlesPage() {
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
+                        </div>
                       </div>
                     </TableCell>
                   </TableRow>

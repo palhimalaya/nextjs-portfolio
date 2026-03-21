@@ -145,15 +145,15 @@ export default function AdminProjectsPage() {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>
-                      <div>
+                    <TableCell className="whitespace-normal align-top">
+                      <div className="max-w-[320px]">
                         <div className="font-medium flex items-center gap-2">
                           {project.title}
                           {project.featured && (
                             <Badge variant="default" className="text-xs">Featured</Badge>
                           )}
                         </div>
-                        <div className="text-sm text-muted-foreground line-clamp-1 mt-1">
+                        <div className="text-sm text-muted-foreground line-clamp-1 wrap-break-word mt-1">
                           {project.description}
                         </div>
                       </div>
@@ -197,7 +197,8 @@ export default function AdminProjectsPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
+                      <div className="max-w-40 ml-auto overflow-x-auto">
+                        <div className="flex justify-end gap-2 min-w-max">
                         <Link href={`/admin/projects/editor?id=${project.id}`}>
                           <Button variant="ghost" size="sm">
                             <Pencil className="w-4 h-4" />
@@ -235,6 +236,7 @@ export default function AdminProjectsPage() {
                             </div>
                           </DialogContent>
                         </Dialog>
+                        </div>
                       </div>
                     </TableCell>
                   </TableRow>

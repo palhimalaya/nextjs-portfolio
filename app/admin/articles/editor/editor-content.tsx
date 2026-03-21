@@ -38,6 +38,23 @@ interface Article {
   readTime: number | null;
 }
 
+interface ArticleDetailResponse {
+  article: Article;
+}
+
+interface ArticleFormData {
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  coverImage: string | null;
+  categoryId: string;
+  tags: string[];
+  featured: boolean;
+  published: boolean;
+  readTime: number | null;
+}
+
 export default function ArticleEditorContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -46,7 +63,7 @@ export default function ArticleEditorContent() {
 
   const [isPreview, setIsPreview] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [formData, setFormData] = useState<Partial<Article>>({
+  const [formData, setFormData] = useState<ArticleFormData>({
     title: '',
     slug: '',
     excerpt: '',
@@ -76,7 +93,13 @@ export default function ArticleEditorContent() {
     queryFn: async () => {
       const response = await fetch(`/api/articles/${articleId}`);
       if (!response.ok) throw new Error('Failed to fetch article');
-      return response.json();
+      const data = await response.json();
+
+      if (data?.article) {
+        return (data as ArticleDetailResponse).article;
+      }
+
+      return data as Article;
     },
     enabled: !!articleId,
   });
@@ -85,15 +108,15 @@ export default function ArticleEditorContent() {
   useEffect(() => {
     if (article) {
       setFormData({
-        title: article.title,
-        slug: article.slug,
-        excerpt: article.excerpt,
-        content: article.content,
-        coverImage: article.coverImage,
-        categoryId: article.categoryId,
-        tags: article.tags,
-        featured: article.featured,
-        published: article.published,
+        title: article.title ?? '',
+        slug: article.slug ?? '',
+        excerpt: article.excerpt ?? '',
+        content: article.content ?? '',
+        coverImage: article.coverImage ?? null,
+        categoryId: article.categoryId ?? '',
+        tags: article.tags ?? [],
+        featured: article.featured ?? false,
+        published: article.published ?? false,
         readTime: article.readTime,
       });
     }
@@ -130,7 +153,7 @@ export default function ArticleEditorContent() {
 
   // Save mutation
   const saveMutation = useMutation({
-    mutationFn: async (data: Partial<Article>) => {
+    mutationFn: async (data: ArticleFormData) => {
       const url = articleId ? `/api/articles/${articleId}` : '/api/articles';
       const method = articleId ? 'PUT' : 'POST';
 
