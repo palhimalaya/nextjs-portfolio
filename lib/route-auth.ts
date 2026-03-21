@@ -1,7 +1,12 @@
 import { auth } from '@/app/api/auth/[...nextauth]/options';
 import { NextResponse } from 'next/server';
 
-type AuthenticatedSession = NonNullable<Awaited<ReturnType<typeof auth>>>;
+type AuthenticatedSession = {
+  user: {
+    id: string;
+    role: string;
+  };
+};
 
 type UserGuardResult =
   | { authorized: true; session: AuthenticatedSession }
@@ -14,32 +19,42 @@ type AdminGuardResult =
 export async function requireUser(): Promise<UserGuardResult> {
   const session = await auth();
 
-  if (!session?.user) {
+  if (
+    !session ||
+    !session.user ||
+    typeof session.user.id !== 'string' ||
+    typeof session.user.role !== 'string'
+  ) {
     return {
       authorized: false,
       response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
     };
   }
 
-  return { authorized: true, session };
+  return {
+    authorized: true,
+    session: {
+      user: {
+        id: session.user.id,
+        role: session.user.role,
+      },
+    },
+  };
 }
 
 export async function requireAdmin(): Promise<AdminGuardResult> {
-  const session = await auth();
+  const user = await requireUser();
 
-  if (!session?.user) {
-    return {
-      authorized: false,
-      response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
-    };
+  if (!user.authorized) {
+    return user;
   }
 
-  if (session.user.role !== 'ADMIN') {
+  if (user.session.user.role !== 'ADMIN') {
     return {
       authorized: false,
       response: NextResponse.json({ error: 'Forbidden' }, { status: 403 }),
     };
   }
 
-  return { authorized: true, session };
+  return { authorized: true, session: user.session };
 }
