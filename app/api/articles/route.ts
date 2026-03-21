@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@/app/api/auth/[...nextauth]/options';
+import { requireAdmin } from '@/lib/route-auth';
 
 // GET all articles (with optional filters)
 export async function GET(request: NextRequest) {
@@ -81,11 +81,12 @@ export async function GET(request: NextRequest) {
 // POST create new article
 export async function POST(request: NextRequest) {
   try {
-    const session = await auth();
-
-    if (!session || session.user?.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const admin = await requireAdmin();
+    if (!admin.authorized) {
+      return admin.response;
     }
+
+    const session = admin.session;
 
     const body = await request.json();
     const {

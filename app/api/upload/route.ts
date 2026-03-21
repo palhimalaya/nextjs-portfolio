@@ -1,4 +1,5 @@
 import { uploadToR2, generateFileKey } from '@/lib/r2';
+import { requireAdmin } from '@/lib/route-auth';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
@@ -9,6 +10,11 @@ const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'
 
 export async function POST(request: Request) {
   try {
+    const admin = await requireAdmin();
+    if (!admin.authorized) {
+      return admin.response;
+    }
+
     const formData = await request.formData();
     const files = formData.getAll('files') as File[];
 

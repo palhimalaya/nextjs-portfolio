@@ -6,10 +6,20 @@ export async function GET() {
     const siteSettingsPromise = (prisma as unknown as { siteSetting?: { findUnique: Function } }).siteSetting
       ? prisma.siteSetting.findUnique({
           where: { id: 'main' },
-          select: { profileImage: true },
+          select: {
+            profileImage: true,
+            projectsBuiltValue: true,
+            yearsExperienceValue: true,
+            clientFocusValue: true,
+          },
         })
-      : prisma.$queryRaw<Array<{ profileImage: string | null }>>`
-          SELECT "profileImage"
+      : prisma.$queryRaw<Array<{
+          profileImage: string | null;
+          projectsBuiltValue: string | null;
+          yearsExperienceValue: string | null;
+          clientFocusValue: string | null;
+        }>>`
+          SELECT "profileImage", "projectsBuiltValue", "yearsExperienceValue", "clientFocusValue"
           FROM "site_settings"
           WHERE "id" = 'main'
           LIMIT 1
@@ -46,9 +56,14 @@ export async function GET() {
       siteSettingsPromise,
     ]);
 
-    const profileImage = Array.isArray(siteSettings)
-      ? (siteSettings[0]?.profileImage ?? null)
-      : (siteSettings?.profileImage ?? null);
+    const settings = Array.isArray(siteSettings) ? siteSettings[0] : siteSettings;
+
+    const profileImage = settings?.profileImage ?? null;
+    const heroStats = {
+      projectsBuiltValue: settings?.projectsBuiltValue ?? '10+',
+      yearsExperienceValue: settings?.yearsExperienceValue ?? '3+',
+      clientFocusValue: settings?.clientFocusValue ?? '100%',
+    };
 
     return NextResponse.json({
       techStack,
@@ -56,6 +71,7 @@ export async function GET() {
       latestProjects,
       latestArticles,
       profileImage,
+      heroStats,
     });
   } catch (error) {
     console.error('Error fetching homepage data:', error);

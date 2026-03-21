@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/route-auth';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -33,6 +34,11 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const admin = await requireAdmin();
+    if (!admin.authorized) {
+      return admin.response;
+    }
+
     const body = await request.json();
     const validated = positionSchema.parse(body);
 

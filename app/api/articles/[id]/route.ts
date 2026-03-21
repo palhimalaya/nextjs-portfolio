@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@/app/api/auth/[...nextauth]/options';
+import { requireAdmin } from '@/lib/route-auth';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -75,10 +75,9 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 // PUT update article
 export async function PUT(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-
-    if (!session || session.user?.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const admin = await requireAdmin();
+    if (!admin.authorized) {
+      return admin.response;
     }
 
     const { id } = await params;
@@ -159,10 +158,9 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 // DELETE article
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-
-    if (!session || session.user?.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const admin = await requireAdmin();
+    if (!admin.authorized) {
+      return admin.response;
     }
 
     const { id } = await params;

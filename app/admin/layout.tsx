@@ -7,7 +7,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const session = await auth();
 
   if (!session) {
-    redirect('/auth/signin?callbackUrl=/admin');
+    redirect('/sign-in?callbackUrl=/admin');
   }
 
   if (session.user.role !== 'ADMIN') {

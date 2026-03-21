@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/route-auth';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -41,6 +42,11 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const admin = await requireAdmin();
+    if (!admin.authorized) {
+      return admin.response;
+    }
+
     const body = await request.json();
     const validated = techStackSchema.parse(body);
     const { id } = await params;
@@ -71,6 +77,11 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const admin = await requireAdmin();
+    if (!admin.authorized) {
+      return admin.response;
+    }
+
     const { id } = await params;
     await prisma.techStack.delete({
       where: { id },

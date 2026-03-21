@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@/app/api/auth/[...nextauth]/options';
+import { requireAdmin } from '@/lib/route-auth';
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await auth();
-
-    if (!session || session.user?.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const admin = await requireAdmin();
+    if (!admin.authorized) {
+      return admin.response;
     }
 
     const searchParams = request.nextUrl.searchParams;

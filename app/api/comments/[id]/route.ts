@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/app/api/auth/[...nextauth]/options';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin, requireUser } from '@/lib/route-auth';
 
 // DELETE /api/comments/[id] - Delete a comment (Admin only or comment owner)
 export async function DELETE(
@@ -8,11 +8,12 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await auth();
-
-    if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const user = await requireUser();
+    if (!user.authorized) {
+      return user.response;
     }
+
+    const session = user.session;
 
     const { id } = await params;
 
@@ -57,10 +58,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await auth();
-
-    if (!session || session.user.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const admin = await requireAdmin();
+    if (!admin.authorized) {
+      return admin.response;
     }
 
     const { isApproved } = await req.json();

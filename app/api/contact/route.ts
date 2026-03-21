@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/route-auth';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -38,6 +39,11 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
   try {
+    const admin = await requireAdmin();
+    if (!admin.authorized) {
+      return admin.response;
+    }
+
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get('page') || '1');
     const pageSize = parseInt(searchParams.get('pageSize') || '10');

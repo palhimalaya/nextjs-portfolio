@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/app/api/auth/[...nextauth]/options';
 import { prisma } from '@/lib/prisma';
+import { requireUser } from '@/lib/route-auth';
 import { z } from 'zod';
 
 const commentSchema = z.object({
@@ -104,11 +104,12 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await auth();
-
-    if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const user = await requireUser();
+    if (!user.authorized) {
+      return user.response;
     }
+
+    const session = user.session;
 
     const { id } = await params;
     const body = await req.json();

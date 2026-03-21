@@ -77,6 +77,11 @@ interface HomeData {
   latestProjects: Project[];
   latestArticles: Article[];
   profileImage: string | null;
+  heroStats: {
+    projectsBuiltValue: string;
+    yearsExperienceValue: string;
+    clientFocusValue: string;
+  };
 }
 
 export default function Home() {
@@ -109,7 +114,7 @@ export default function Home() {
     );
   }
 
-  const { techStack, companies, latestProjects, latestArticles, profileImage } = data;
+  const { techStack, companies, latestProjects, latestArticles, profileImage, heroStats } = data;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -129,9 +134,9 @@ export default function Home() {
                 </div>
 
                 <h1 className="mt-6 max-w-2xl text-balance text-4xl font-semibold leading-[0.98] tracking-tight md:text-6xl">
-                  Building products that feel
+                  Building products that are
                   <span className="font-display mt-1 block text-[1.14em] font-normal leading-[0.95] text-cyan-700 dark:text-cyan-400">
-                    fast, clear, and human.
+                    Fast. Intuitive. Reliable.
                   </span>
                 </h1>
 
@@ -154,15 +159,15 @@ export default function Home() {
 
                 <div className="mt-10 grid grid-cols-3 gap-3 sm:max-w-md sm:gap-4">
                   <div className="rounded-xl border border-border/50 bg-background/70 p-3 backdrop-blur">
-                    <p className="text-2xl font-semibold text-foreground md:text-3xl">10+</p>
+                    <p className="text-2xl font-semibold text-foreground md:text-3xl">{heroStats.projectsBuiltValue}</p>
                     <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">Projects Built</p>
                   </div>
                   <div className="rounded-xl border border-border/50 bg-background/70 p-3 backdrop-blur">
-                    <p className="text-2xl font-semibold text-foreground md:text-3xl">3+</p>
+                    <p className="text-2xl font-semibold text-foreground md:text-3xl">{heroStats.yearsExperienceValue}</p>
                     <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">Years Experience</p>
                   </div>
                   <div className="rounded-xl border border-border/50 bg-background/70 p-3 backdrop-blur">
-                    <p className="text-2xl font-semibold text-foreground md:text-3xl">100%</p>
+                    <p className="text-2xl font-semibold text-foreground md:text-3xl">{heroStats.clientFocusValue}</p>
                     <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">Client Focus</p>
                   </div>
                 </div>

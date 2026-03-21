@@ -260,6 +260,9 @@ model Comment {
 model SiteSetting {
   id           String   @id @default("main")
   profileImage String?
+  projectsBuiltValue   String?
+  yearsExperienceValue String?
+  clientFocusValue     String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

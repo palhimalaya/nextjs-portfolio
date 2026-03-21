@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@/app/api/auth/[...nextauth]/options';
+import { requireAdmin } from '@/lib/route-auth';
 
 // GET all categories
 export async function GET() {
@@ -27,10 +27,9 @@ export async function GET() {
 // POST create new category
 export async function POST(request: NextRequest) {
   try {
-    const session = await auth();
-
-    if (!session || session.user?.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const admin = await requireAdmin();
+    if (!admin.authorized) {
+      return admin.response;
     }
 
     const body = await request.json();

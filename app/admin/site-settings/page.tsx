@@ -3,18 +3,35 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import { Loader2, Upload, RefreshCcw } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface SiteSettings {
   id: string;
   profileImage: string | null;
+  projectsBuiltValue: string | null;
+  yearsExperienceValue: string | null;
+  clientFocusValue: string | null;
   updatedAt: string;
+}
+
+interface HeroValuesPayload {
+  projectsBuiltValue: string;
+  yearsExperienceValue: string;
+  clientFocusValue: string;
 }
 
 export default function AdminSiteSettingsPage() {
   const queryClient = useQueryClient();
+  const [heroValues, setHeroValues] = useState<HeroValuesPayload>({
+    projectsBuiltValue: '10+',
+    yearsExperienceValue: '3+',
+    clientFocusValue: '100%',
+  });
 
   const { data, isLoading } = useQuery<SiteSettings>({
     queryKey: ['site-settings'],
@@ -26,11 +43,11 @@ export default function AdminSiteSettingsPage() {
   });
 
   const updateSettings = useMutation({
-    mutationFn: async (profileImage: string | null) => {
+    mutationFn: async (payload: Partial<SiteSettings>) => {
       const res = await fetch('/api/site-settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ profileImage }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         const error = await res.json();
@@ -41,7 +58,7 @@ export default function AdminSiteSettingsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['site-settings'] });
       queryClient.invalidateQueries({ queryKey: ['homepage-data'] });
-      toast.success('Homepage profile image updated');
+      toast.success('Site settings updated');
     },
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : 'Failed to update settings');
@@ -70,10 +87,24 @@ export default function AdminSiteSettingsPage() {
         throw new Error('Upload did not return image URL');
       }
 
-      await updateSettings.mutateAsync(imageUrl);
+      await updateSettings.mutateAsync({ profileImage: imageUrl });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to upload image');
     }
+  };
+
+  useEffect(() => {
+    if (!data) return;
+
+    setHeroValues({
+      projectsBuiltValue: data.projectsBuiltValue ?? '10+',
+      yearsExperienceValue: data.yearsExperienceValue ?? '3+',
+      clientFocusValue: data.clientFocusValue ?? '100%',
+    });
+  }, [data]);
+
+  const handleSaveHeroValues = () => {
+    updateSettings.mutate(heroValues);
   };
 
   if (isLoading) {
@@ -134,13 +165,66 @@ export default function AdminSiteSettingsPage() {
             <Button
               type="button"
               variant="ghost"
-              onClick={() => updateSettings.mutate(null)}
+              onClick={() => updateSettings.mutate({ profileImage: null })}
               disabled={updateSettings.isPending || !data?.profileImage}
             >
               <RefreshCcw className="mr-2 h-4 w-4" />
               Use Default
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Homepage Hero Stats</CardTitle>
+          <CardDescription>
+            Update the values shown in the three summary cards under your hero heading.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="space-y-2">
+              <Label htmlFor="projects-value">Projects Built Value</Label>
+              <Input
+                id="projects-value"
+                value={heroValues.projectsBuiltValue}
+                onChange={(e) => setHeroValues((prev) => ({ ...prev, projectsBuiltValue: e.target.value }))}
+                placeholder="10+"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="experience-value">Years Experience Value</Label>
+              <Input
+                id="experience-value"
+                value={heroValues.yearsExperienceValue}
+                onChange={(e) => setHeroValues((prev) => ({ ...prev, yearsExperienceValue: e.target.value }))}
+                placeholder="3+"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="client-value">Client Focus Value</Label>
+              <Input
+                id="client-value"
+                value={heroValues.clientFocusValue}
+                onChange={(e) => setHeroValues((prev) => ({ ...prev, clientFocusValue: e.target.value }))}
+                placeholder="100%"
+              />
+            </div>
+          </div>
+
+          <Button type="button" onClick={handleSaveHeroValues} disabled={updateSettings.isPending}>
+            {updateSettings.isPending ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              'Save Hero Values'
+            )}
+          </Button>
         </CardContent>
       </Card>
     </div>

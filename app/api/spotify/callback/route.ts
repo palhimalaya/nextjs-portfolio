@@ -1,25 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/app/api/auth/[...nextauth]/options';
+import { requireAdmin } from '@/lib/route-auth';
 
 const client_id = process.env.SPOTIFY_CLIENT_ID!;
 const client_secret = process.env.SPOTIFY_CLIENT_SECRET!;
 const redirect_uri = process.env.NEXTAUTH_URL + '/api/spotify/callback';
 
 export async function GET(request: NextRequest) {
-  const session = await auth();
-  
-  if (!session || !session.user) {
-    return NextResponse.json(
-      { error: 'Unauthorized. Please sign in as admin first.' },
-      { status: 401 }
-    );
-  }
-
-  if (session.user.role !== 'ADMIN') {
-    return NextResponse.json(
-      { error: 'Forbidden. Admin access required to configure Spotify.' },
-      { status: 403 }
-    );
+  const admin = await requireAdmin();
+  if (!admin.authorized) {
+    return admin.response;
   }
 
   const searchParams = request.nextUrl.searchParams;
