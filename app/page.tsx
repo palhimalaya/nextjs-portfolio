@@ -6,7 +6,7 @@ import { ExperienceSection } from '@/components/experience-section';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Code2, Palette, Rocket, Briefcase, Calendar, BookOpen, Loader2 } from 'lucide-react';
+import { ArrowRight, Code2, Palette, Rocket, Briefcase, Calendar, BookOpen, Loader2, MapPin } from 'lucide-react';
 import Image from 'next/image';
 
 interface TechStack {
@@ -76,6 +76,7 @@ interface HomeData {
   companies: Company[];
   latestProjects: Project[];
   latestArticles: Article[];
+  profileImage: string | null;
 }
 
 export default function Home() {
@@ -108,63 +109,83 @@ export default function Home() {
     );
   }
 
-  const { techStack, companies, latestProjects, latestArticles } = data;
+  const { techStack, companies, latestProjects, latestArticles, profileImage } = data;
 
   return (
     <div className="min-h-screen flex flex-col">
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative py-20 md:py-32 overflow-hidden">
-          <div className="absolute inset-0 bg-linear-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 -z-10" />
-          <div className="absolute inset-0 bg-grid-pattern opacity-[0.02] dark:opacity-[0.05] -z-10" />
-          
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto text-center animate-fade-in">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 backdrop-blur-sm text-primary text-sm font-medium mb-6 animate-scale-in">
-                <Sparkles className="w-4 h-4" />
-                Welcome to my digital space
-              </div>
-              
-              <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent bg-linear-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-200 dark:to-white animate-slide-up">
-                Crafting Digital
-                <br />
-                <span className="bg-clip-text text-transparent bg-linear-to-r from-primary via-purple-500 to-primary">
-                  Masterpieces
-                </span>
-              </h1>
-              
-              <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto animate-slide-up" style={{ animationDelay: '0.1s' }}>
-                Full-stack developer passionate about building beautiful, performant web applications
-                that make a difference. Let's create something amazing together.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                <Button size="lg" className="text-base" asChild>
-                  <Link href="#projects">
-                    View My Work
-                    <ArrowRight className="ml-2 w-5 h-5" />
-                  </Link>
-                </Button>
-                <Button size="lg" variant="outline" className="text-base" asChild>
-                  <Link href="/contact">
-                    Let's Connect
-                  </Link>
-                </Button>
+        <section className="relative overflow-hidden border-b border-border/40">
+          <div className="absolute inset-0 -z-10 bg-linear-to-br from-sky-50 via-white to-cyan-50 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900" />
+          <div className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-cyan-400/20 blur-3xl -z-10" />
+          <div className="absolute -bottom-48 -right-24 h-112 w-md rounded-full bg-blue-500/15 blur-3xl -z-10" />
+
+          <div className="container mx-auto px-4 py-16 md:py-24 lg:py-28">
+            <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
+              <div className="animate-fade-in">
+                <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/80 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground backdrop-blur">
+                  <MapPin className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
+                  Based in Nepal, building worldwide
+                </div>
+
+                <h1 className="mt-6 max-w-2xl text-balance text-4xl font-semibold leading-[0.98] tracking-tight md:text-6xl">
+                  Building products that feel
+                  <span className="font-display mt-1 block text-[1.14em] font-normal leading-[0.95] text-cyan-700 dark:text-cyan-400">
+                    fast, clear, and human.
+                  </span>
+                </h1>
+
+                <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+                  I design and ship full-stack experiences with clean architecture, polished interaction,
+                  and business-focused outcomes.
+                </p>
+
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <Button size="lg" className="text-base sm:min-w-44" asChild>
+                    <Link href="#projects">
+                      Explore Projects
+                      <ArrowRight className="ml-2 h-5 w-5" />
+                    </Link>
+                  </Button>
+                  <Button size="lg" variant="outline" className="text-base sm:min-w-44" asChild>
+                    <Link href="/contact">Start a Project</Link>
+                  </Button>
+                </div>
+
+                <div className="mt-10 grid grid-cols-3 gap-3 sm:max-w-md sm:gap-4">
+                  <div className="rounded-xl border border-border/50 bg-background/70 p-3 backdrop-blur">
+                    <p className="text-2xl font-semibold text-foreground md:text-3xl">10+</p>
+                    <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">Projects Built</p>
+                  </div>
+                  <div className="rounded-xl border border-border/50 bg-background/70 p-3 backdrop-blur">
+                    <p className="text-2xl font-semibold text-foreground md:text-3xl">3+</p>
+                    <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">Years Experience</p>
+                  </div>
+                  <div className="rounded-xl border border-border/50 bg-background/70 p-3 backdrop-blur">
+                    <p className="text-2xl font-semibold text-foreground md:text-3xl">100%</p>
+                    <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">Client Focus</p>
+                  </div>
+                </div>
               </div>
 
-              {/* Stats */}
-              <div className="grid grid-cols-3 gap-6 mt-16 max-w-2xl mx-auto">
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-primary mb-2">10+</div>
-                  <div className="text-sm text-muted-foreground">Projects Built</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-primary mb-2">3+</div>
-                  <div className="text-sm text-muted-foreground">Years Experience</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-primary mb-2">100%</div>
-                  <div className="text-sm text-muted-foreground">Client Satisfaction</div>
+              <div className="relative mx-auto w-full max-w-sm animate-slide-up lg:max-w-md">
+                <div className="absolute -inset-4 rounded-4xl bg-linear-to-tr from-cyan-500/20 via-blue-500/10 to-transparent blur-2xl" />
+                <div className="relative overflow-hidden rounded-4xl border border-white/40 bg-background/80 p-3 shadow-2xl backdrop-blur dark:border-white/10">
+                  <div className="relative aspect-4/5 overflow-hidden rounded-3xl">
+                    <Image
+                      src={profileImage || '/profile.png'}
+                      alt="Profile portrait"
+                      fill
+                      priority
+                      className="object-cover"
+                    />
+                    <div className="absolute inset-0 bg-linear-to-t from-black/35 via-transparent to-transparent" />
+                  </div>
+
+                  <div className="absolute bottom-7 left-7 right-7 rounded-xl border border-white/20 bg-black/45 p-4 text-white backdrop-blur-md">
+                    <p className="text-xs uppercase tracking-[0.16em] text-white/75">Full Stack Developer</p>
+                    <p className="mt-1 text-lg font-semibold">Pal Himalaya</p>
+                  </div>
                 </div>
               </div>
             </div>

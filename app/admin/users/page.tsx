@@ -61,6 +61,54 @@ export default function UsersPage() {
     },
   });
 
+  const updateImageMutation = useMutation({
+    mutationFn: async ({ userId, image }: { userId: string; image: string | null }) => {
+      const res = await fetch(`/api/users/${userId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image }),
+      });
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || 'Failed to update image');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      toast.success('Profile image updated successfully');
+    },
+    onError: () => {
+      toast.error('Failed to update profile image');
+    },
+  });
+
+  const handleImageUpload = async (userId: string, file: File) => {
+    try {
+      const formData = new FormData();
+      formData.append('files', file);
+
+      const uploadRes = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!uploadRes.ok) {
+        const error = await uploadRes.json();
+        throw new Error(error.error || 'Upload failed');
+      }
+
+      const data = await uploadRes.json();
+      await updateImageMutation.mutateAsync({
+        userId,
+        image: data.files?.[0]?.url || null,
+      });
+    } catch (error) {
+      console.error(error);
+      toast.error(error instanceof Error ? error.message : 'Failed to upload image');
+    }
+  };
+
   const users = data?.data || [];
   const totalPages = data?.totalPages || 1;
 
@@ -132,18 +180,14 @@ export default function UsersPage() {
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-4">
                     <div className="relative w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
-                      {user.image ? (
-                        <Image
-                          src={user.image}
-                          alt={user.name || 'User'}
-                          width={48}
-                          height={48}
-                          className="w-12 h-12 rounded-full object-cover"
-                          unoptimized
-                        />
-                      ) : (
-                        <User className="w-6 h-6 text-primary" />
-                      )}
+                      <Image
+                        src={user.image || '/profile.png'}
+                        alt={user.name || 'User'}
+                        width={48}
+                        height={48}
+                        className="w-12 h-12 rounded-full object-cover"
+                        unoptimized
+                      />
                     </div>
                     <div className="space-y-1">
                       <CardTitle className="text-lg">
@@ -184,7 +228,7 @@ export default function UsersPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between text-sm text-muted-foreground">
                   <div className="flex items-center gap-4">
                     <span>
                       Joined {format(new Date(user.createdAt), 'PPP')}
@@ -194,6 +238,34 @@ export default function UsersPage() {
                         Verified
                       </Badge>
                     )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            handleImageUpload(user.id, file);
+                            e.currentTarget.value = '';
+                          }
+                        }}
+                      />
+                      <Button type="button" size="sm" variant="outline" asChild>
+                        <span>Upload Photo</span>
+                      </Button>
+                    </label>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      disabled={!user.image}
+                      onClick={() => updateImageMutation.mutate({ userId: user.id, image: null })}
+                    >
+                      Use Default
+                    </Button>
                   </div>
                 </div>
               </CardContent>

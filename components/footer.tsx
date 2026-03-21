@@ -5,9 +5,9 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 mt-auto flex justify-center">
-      <div className="container py-8 md:py-12">
-        <div className="flex flex-col md:flex-row justify-between gap-8 md:gap-12">
+    <footer className="border-t bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 mt-auto w-full">
+      <div className="px-4 py-8 md:py-12 w-full max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row justify-between gap-6 md:gap-12">
           {/* Brand */}
           <div className="space-y-3">
             <h3 className="text-lg font-bold">palhimalaya</h3>
@@ -81,7 +81,7 @@ export function Footer() {
         </div>
 
         <div className="mt-8 pt-8 border-t text-sm text-muted-foreground flex justify-center">
-          <p>&copy; {currentYear} palhimalaya. All rights reserved.</p>
+          <p className="text-center">&copy; {currentYear} palhimalaya. All rights reserved.</p>
         </div>
       </div>
     </footer>

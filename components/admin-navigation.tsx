@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, FolderKanban, Mail, Users, Code2, Briefcase, FileText, FolderOpen, MessageSquare } from 'lucide-react';
+import { BarChart3, FolderKanban, Mail, Users, Code2, Briefcase, FileText, FolderOpen, MessageSquare, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -15,6 +15,7 @@ const navItems = [
   { href: '/admin/experience', label: 'Experience', icon: Briefcase },
   { href: '/admin/contacts', label: 'Contacts', icon: Mail },
   { href: '/admin/users', label: 'Users', icon: Users },
+  { href: '/admin/site-settings', label: 'Site Settings', icon: Settings },
 ];
 
 export default function AdminNavigation() {

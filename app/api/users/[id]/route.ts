@@ -13,17 +13,32 @@ export async function PATCH(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { role } = await req.json();
+    const { role, image } = await req.json();
     const { id } = await params;
 
-    // Validate role
-    if (role !== 'USER' && role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
+    const updateData: { role?: 'USER' | 'ADMIN'; image?: string | null } = {};
+
+    if (role !== undefined) {
+      if (role !== 'USER' && role !== 'ADMIN') {
+        return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
+      }
+      updateData.role = role;
+    }
+
+    if (image !== undefined) {
+      if (image !== null && typeof image !== 'string') {
+        return NextResponse.json({ error: 'Invalid image value' }, { status: 400 });
+      }
+      updateData.image = image;
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return NextResponse.json({ error: 'No valid fields provided' }, { status: 400 });
     }
 
     const user = await prisma.user.update({
       where: { id },
-      data: { role },
+      data: updateData,
     });
 
     return NextResponse.json(user);

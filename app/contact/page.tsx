@@ -196,10 +196,10 @@ export default function ContactPage() {
                     <div>
                       <p className="font-medium">Email</p>
                       <a
-                        href="mailto:your@email.com"
+                        href="mailto:himalayapal123@gmail.com"
                         className="text-sm text-muted-foreground hover:text-foreground"
                       >
-                        your@email.com
+                        himalayapal123@gmail.com
                       </a>
                     </div>
                   </div>
@@ -209,10 +209,10 @@ export default function ContactPage() {
                     <div>
                       <p className="font-medium">Phone</p>
                       <a
-                        href="tel:+1234567890"
+                        href="tel:+9779868806943"
                         className="text-sm text-muted-foreground hover:text-foreground"
                       >
-                        +1 (234) 567-890
+                        +977 (9868) 806-943
                       </a>
                     </div>
                   </div>
@@ -222,7 +222,7 @@ export default function ContactPage() {
                     <div>
                       <p className="font-medium">Location</p>
                       <p className="text-sm text-muted-foreground">
-                        Your City, Country
+                        Kathmandu, Nepal
                       </p>
                     </div>
                   </div>

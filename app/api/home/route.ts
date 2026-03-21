@@ -3,7 +3,19 @@ import { NextResponse } from 'next/server';
 
 export async function GET() {
   try {
-    const [techStack, companies, latestProjects, latestArticles] = await Promise.all([
+    const siteSettingsPromise = (prisma as unknown as { siteSetting?: { findUnique: Function } }).siteSetting
+      ? prisma.siteSetting.findUnique({
+          where: { id: 'main' },
+          select: { profileImage: true },
+        })
+      : prisma.$queryRaw<Array<{ profileImage: string | null }>>`
+          SELECT "profileImage"
+          FROM "site_settings"
+          WHERE "id" = 'main'
+          LIMIT 1
+        `;
+
+    const [techStack, companies, latestProjects, latestArticles, siteSettings] = await Promise.all([
       prisma.techStack.findMany({ orderBy: { order: 'asc' } }),
       prisma.company.findMany({ 
         include: { 
@@ -31,13 +43,19 @@ export async function GET() {
           },
         },
       }),
+      siteSettingsPromise,
     ]);
+
+    const profileImage = Array.isArray(siteSettings)
+      ? (siteSettings[0]?.profileImage ?? null)
+      : (siteSettings?.profileImage ?? null);
 
     return NextResponse.json({
       techStack,
       companies,
       latestProjects,
       latestArticles,
+      profileImage,
     });
   } catch (error) {
     console.error('Error fetching homepage data:', error);

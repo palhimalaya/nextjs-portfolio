@@ -86,19 +86,22 @@ export default function ProjectEditorPage() {
     setIsUploading(true);
     try {
       const formDataUpload = new FormData();
-      formDataUpload.append('file', file);
+      formDataUpload.append('files', file);
 
       const response = await fetch('/api/upload', {
         method: 'POST',
         body: formDataUpload,
       });
 
-      if (!response.ok) throw new Error('Upload failed');
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
+      }
 
       const data = await response.json();
       setFormData((prev) => ({
         ...prev,
-        images: [...(prev.images || []), data.url],
+        images: [...(prev.images || []), data.files[0].url],
       }));
       toast.success('Image uploaded');
     } catch (error) {
